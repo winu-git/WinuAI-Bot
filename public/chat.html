@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚀 WinuAI Chat</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      background: url('./images/background.png') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 20, 35, 0.92);
+      color: #00ffc3;
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar.hidden {
+      transform: translateX(-100%);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 10px 0;
+      text-align: center;
+      font-size: 22px;
+      color: #00ffc3;
+    }
+
+    .user-info {
+      text-align: center;
+      font-size: 14px;
+      color: #b8b8b8;
+      margin-bottom: 20px;
+    }
+
+    .sidebar button {
+      background: rgba(0, 255, 195, 0.1);
+      border: 1px solid #00ffc3;
+      color: #00ffc3;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar button:hover {
+      background: #00ffc3;
+      color: #0b0f19;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-top: 10px;
+      border-top: 1px solid rgba(0, 255, 195, 0.3);
+      padding-top: 10px;
+    }
+
+    .chat-item {
+      padding: 10px;
+      border-radius: 8px;
+      color: #e0e0e0;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .chat-item:hover {
+      background: rgba(0, 255, 195, 0.15);
+    }
+
+    /* Chat container */
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: rgba(10, 15, 25, 0.85);
+      backdrop-filter: blur(10px);
+      border-left: 1px solid rgba(0, 255, 195, 0.2);
+      padding: 15px;
+      position: relative;
+    }
+
+    .chat-header {
+      color: #00ffc3;
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .chat-box {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px;
+    }
+
+    .bot, .user {
+      max-width: 75%;
+      padding: 12px 16px;
+      border-radius: 15px;
+      animation: fadeIn 0.3s ease-in;
+      line-height: 1.5;
+    }
+
+    .bot {
+      align-self: flex-start;
+      background: #1a2435;
+      color: #00ffc3;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #00ffc3;
+      color: #0b0f19;
+    }
+
+    .input-box {
+      display: flex;
+      margin-top: 10px;
+    }
+
+    .input-box input {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      outline: none;
+      border-radius: 10px 0 0 10px;
+      font-size: 15px;
+      background: #0d1628;
+      color: #e0e0e0;
+    }
+
+    .input-box button {
+      padding: 12px 18px;
+      border: none;
+      background: #00ffc3;
+      color: #0b0f19;
+      border-radius: 0 10px 10px 0;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile toggle */
+    .toggle-btn {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      color: #00ffc3;
+      font-size: 22px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: absolute;
+        z-index: 5;
+        height: 100%;
+      }
+
+      .toggle-btn {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar" id="sidebar">
+    <h2>🚀 WinuAI Chat </h2>
+    <div class="user-info" id="username">👋 Loading...</div>
+    <button onclick="newChat()"><i class="fa-solid fa-plus"></i> New Chat</button>
+    <div class="chat-list" id="chatList"></div>
+    <button onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </div>
+
+  <div class="chat-container">
+    <button class="toggle-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    <div class="chat-header">💬 Let's Chat !</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="input-box">
+      <input type="text" id="userInput" placeholder="Ask me anything that's in your mind..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBox = document.getElementById("chatBox");
+    const chatList = document.getElementById("chatList");
+    const usernameDiv = document.getElementById("username");
+    let currentChatId = null;
+
+    function appendMessage(sender, text) {
+      const message = document.createElement("div");
+      message.classList.add(sender);
+      message.textContent = text;
+      chatBox.appendChild(message);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function loadUser() {
+      const res = await fetch("/api/user");
+      const user = await res.json();
+      usernameDiv.textContent = `👋 Welcome, ${user.username}`;
+    }
+
+    async function loadChats() {
+      const res = await fetch("/api/chats");
+      const chats = await res.json();
+      chatList.innerHTML = "";
+      chats.forEach(c => {
+        const div = document.createElement("div");
+        div.classList.add("chat-item");
+        div.textContent = c.title || "Untitled Chat";
+        div.onclick = () => openChat(c.id);
+        chatList.appendChild(div);
+      });
+    }
+
+    async function newChat() {
+      const res = await fetch("/api/new-chat", { method: "POST" });
+      const data = await res.json();
+      currentChatId = data.chatId;
+      chatBox.innerHTML = "";
+      appendMessage("bot", "👋 Hello! I'm SpaceBot. Ask me anything about space!");
+      loadChats();
+    }
+
+    async function openChat(chatId) {
+      currentChatId = chatId;
+      chatBox.innerHTML = "";
+      const res = await fetch(`/api/messages/${chatId}`);
+      const messages = await res.json();
+      messages.forEach(m => appendMessage(m.sender, m.content));
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if (!text || !currentChatId) return;
+      appendMessage("user", text);
+      input.value = "";
+      appendMessage("bot", "🤔 Thinking...");
+
+      const res = await fetch("/api/message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chatId: currentChatId, message: text }),
+      });
+
+      const data = await res.json();
+      chatBox.removeChild(chatBox.lastChild);
+      appendMessage("bot", data.reply);
+    }
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("hidden");
+    }
+
+    async function logout() {
+      await fetch("/logout", { method: "POST" });
+      window.location.href = "/";
+    }
+
+    // Initial load
+    loadUser();
+    loadChats();
+  </script>
+</body>
+</html>

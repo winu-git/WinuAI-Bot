@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>🚀 WinuAI - Signup</title>
+  <style>
+    *{box-sizing:border-box;}
+    body{
+      margin:0;padding:0;height:100vh;display:flex;justify-content:center;align-items:center;
+      background: 
+      linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)),
+      url("images/WinuAI.jpg") no-repeat center center / cover;
+      font-family:'Poppins',sans-serif;color:#e0e0e0;overflow:hidden;
+    }
+    .stars{position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:0.8;animation:twinkle 3s infinite ease-in-out;}
+    @keyframes twinkle{0%,100%{opacity:0.3;}50%{opacity:1;}}
+    .signup-card{
+      background:rgba(15,20,35,0);border-radius:18px;padding:45px 50px;width:400px;text-align:center;
+      box-shadow:0 0 18px rgba(0,255,255,00);border:1px solid rgba(0,255,255,0.0);z-index:10;
+    }
+    .signup-card h2{color:#00ffc3;font-weight:600;margin-bottom:30px;font-size:1.7rem;}
+    input{
+      width:100%;padding:14px;margin:10px 0;border:none;border-radius:10px;background:#0d1628;color:#e0e0e0;
+      font-size:16px;outline:none;transition:0.2s;
+    }
+    input:focus{box-shadow:0 0 10px #00ffc3;background:#101a30;}
+    button{
+      width:100%;padding:14px;background:linear-gradient(90deg,#00ffc3,#00b3a4);color:#0b0f19;border:none;border-radius:10px;
+      cursor:pointer;font-size:17px;font-weight:600;margin-top:14px;transition:0.3s;
+    }
+    button:hover{transform:scale(1.04);}
+    p{margin-top:20px;font-size:15px;}
+    a{color:#00ffc3;text-decoration:none;font-weight:500;}
+    a:hover{text-decoration:underline;}
+    .error{color:#ff6b6b;margin-top:10px;font-size:14px;min-height:20px;}
+  </style>
+</head>
+<body>
+  <div class="signup-card">
+    <h2>🚀 Create Your WinuAI Account</h2>
+    <input type="text" id="username" placeholder="Create a Username" required />
+    <input type="password" id="password" placeholder="Create a Password" required />
+    <button onclick="signup()">Sign Up</button>
+    <div class="error" id="errorMsg"></div>
+    <p>Already have an account? <a href="/">Login</a></p>
+  </div>
+
+  <script>
+    for (let i = 0; i < 100; i++) {
+      const s=document.createElement("div");s.className="stars";
+      s.style.left=Math.random()*100+"vw";s.style.top=Math.random()*100+"vh";
+      s.style.animationDuration=2+Math.random()*3+"s";document.body.appendChild(s);
+    }
+
+    async function signup(){
+      const username=document.getElementById("username").value.trim();
+      const password=document.getElementById("password").value.trim();
+      const err=document.getElementById("errorMsg");
+      if(!username||!password){err.textContent="Please fill in all fields.";return;}
+
+      const res=await fetch("/signup",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username,password})});
+      const data=await res.json();
+
+      if(data.success){
+        window.location.href="/chat.html";
+      } else {
+        err.textContent=data.message||"Signup failed. Try a different username.";
+      }
+    }
+  </script>
+</body>
+</html>
